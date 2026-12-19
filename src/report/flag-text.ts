@@ -415,6 +415,31 @@ export const FLAG_TEXT: FlagTextBuilders = {
 		],
 	}),
 
+	"self-closed-spray": ({
+		closed,
+		minClosed,
+		repos,
+		owners,
+		maxMinutesOpen,
+	}) => ({
+		label: "PRs opened and quickly closed across many projects",
+		detail: `${closed} PRs across ${repos} repositories were closed by the account itself within ${maxMinutesOpen} minutes of opening them.`,
+		data: [
+			{ label: "Quickly self-closed PRs", value: closed, threshold: minClosed },
+			{ label: "Distinct repos", value: repos },
+			{
+				label: "Distinct owners",
+				value: owners,
+				threshold: CONFIG.SELF_CLOSED_OWNER_SPREAD,
+			},
+			{
+				label: "Max time from open to close (min)",
+				value: maxMinutesOpen,
+				threshold: CONFIG.SELF_CLOSED_MAX_MINUTES,
+			},
+		],
+	}),
+
 	"fork-extreme": ({ forks, totalForks }) => ({
 		label: "Very many forks in one day",
 		detail: `${forks} repositories forked within 24 hours`,
