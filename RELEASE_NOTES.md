@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased
+## 3.3.1
 
 - **New flag `self-closed-spray`.** PRs the account opened on other people's
   repos and closed itself within 10 minutes, at least 5 times (8 for
