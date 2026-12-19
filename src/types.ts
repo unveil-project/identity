@@ -169,6 +169,7 @@ export type FlagFacts = {
 		repo: string;
 		maxGapSeconds: number;
 	};
+	/** @deprecated No check uses it. It will be removed in v4. */
 	"closed-pr-spray": {
 		closed: number;
 		minClosed: number;
@@ -179,11 +180,23 @@ export type FlagFacts = {
 		spikeDays: number[];
 		perDay: number;
 	};
+	/** @deprecated No check uses it. It will be removed in v4. */
 	"closed-pr-burst": {
 		closed: number;
 		minClosed: number;
 		repos: number;
 		spanMinutes: number;
+	};
+	/** PRs the account opened on other people's repos and quickly closed itself. */
+	"self-closed-spray": {
+		closed: number;
+		/** Fewer PRs than this do not count. Higher for established accounts. */
+		minClosed: number;
+		repos: number;
+		/** Different owners of those repos. */
+		owners: number;
+		/** Only PRs closed within this many minutes of opening are counted. */
+		maxMinutesOpen: number;
 	};
 	"fork-extreme": ForkWindowFacts;
 	"fork-severe": ForkWindowFacts;

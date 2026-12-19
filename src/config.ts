@@ -368,34 +368,27 @@ export const CONFIG = {
 	POINTS_RAPID_PR_SPAM: 40,
 
 	/**
-	 * Closed PR spam (many PRs closed across different repos - rejected/unwanted contributions)
-	 * need at least this many closed PRs to flag (young accounts)
+	 * Self-closed PR spam (PRs opened on other people's repos and closed again by
+	 * the account itself within minutes, across several projects)
+	 * need at least this many to flag (young accounts)
 	 */
 	CLOSED_PR_SPAM_MIN: 5,
 	/** stricter threshold for established accounts */
 	CLOSED_PR_SPAM_MIN_ESTABLISHED: 8,
-	/** minimum different repos for spray detection */
-	CLOSED_PR_REPO_SPREAD: 3,
-	/** PRs closed within this window = concentrated spray */
-	CLOSED_PR_TIME_WINDOW_MINUTES: 60,
-	/** a concentrated spray needs at least this many repos */
-	CLOSED_PR_BURST_MIN_REPOS: 2,
-	/** a day with this many closures is listed as a spike day */
-	CLOSED_PR_SPIKE_DAY_MIN: 10,
-	/** minimum PRs per day average to flag spray pattern */
-	CLOSED_PR_MIN_DENSITY: 1,
-	/** 25+ closed PRs = high volume rejected submissions */
+	/** a PR closed within this many minutes of opening = fast */
+	SELF_CLOSED_MAX_MINUTES: 10,
+	/** the PRs must go to repos of at least this many owners */
+	SELF_CLOSED_OWNER_SPREAD: 3,
+	/** 25+ self-closed PRs = high volume */
 	CLOSED_PR_VOLUME_HIGH: 25,
-	/** 100+ closed PRs = ecosystem-wide spam */
+	/** 100+ self-closed PRs = ecosystem-wide spam */
 	CLOSED_PR_VOLUME_EXTREME: 100,
-	/** points at exactly CLOSED_PR_SPAM_MIN closed PRs */
+	/** points at exactly CLOSED_PR_SPAM_MIN self-closed PRs */
 	POINTS_CLOSED_PR_SPAM: 35,
 	/** points at CLOSED_PR_VOLUME_HIGH */
 	POINTS_CLOSED_PR_SPAM_HIGH: 55,
 	/** points at CLOSED_PR_VOLUME_EXTREME and above */
 	POINTS_CLOSED_PR_SPAM_EXTREME: 75,
-	/** 100+ closed PRs in burst = coordinated attack */
-	POINTS_CLOSED_PR_SPAM_BURST_EXTREME: 80,
 
 	/**
 	 * Limited community engagement (young accounts with zero engagement event types)
@@ -488,6 +481,18 @@ export const CONFIG = {
 	BOUNTY_LABEL_MIN: 3,
 	POINTS_BOUNTY_LABEL_INFRA: 25,
 
+	/** @deprecated No check uses it. It will be removed in v4. */
+	CLOSED_PR_REPO_SPREAD: 3,
+	/** @deprecated No check uses it. It will be removed in v4. */
+	CLOSED_PR_TIME_WINDOW_MINUTES: 60,
+	/** @deprecated No check uses it. It will be removed in v4. */
+	CLOSED_PR_BURST_MIN_REPOS: 2,
+	/** @deprecated No check uses it. It will be removed in v4. */
+	CLOSED_PR_SPIKE_DAY_MIN: 10,
+	/** @deprecated No check uses it. It will be removed in v4. */
+	CLOSED_PR_MIN_DENSITY: 1,
+	/** @deprecated No check uses it. It will be removed in v4. */
+	POINTS_CLOSED_PR_SPAM_BURST_EXTREME: 80,
 	/** @deprecated No check uses it. It will be removed in v4. */
 	POINTS_NO_IDENTITY: 15,
 	/** @deprecated No check uses it. It will be removed in v4. */

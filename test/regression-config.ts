@@ -168,7 +168,7 @@ export const REGRESSION_FIXTURES = {
 	"mixed_31": "mixed",
 	"mixed_32": "mixed",
 	"organic_51": "organic",
-	"mixed_34": "mixed",
+	"mixed_34": { expected: "organic", knownAs: "mixed" },
 	"mixed_35": "mixed",
 	"automation_52": "automation",
 	"mixed_37": "mixed",
