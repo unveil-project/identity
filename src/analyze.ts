@@ -11,7 +11,6 @@ import {
 	hasBountyRepoEngagement,
 } from "./detectors/bounty-repo-activity";
 import { detectBranchPRAutomation } from "./detectors/branch-pr-automation";
-import { detectClosedPRSpam } from "./detectors/closed-pr-spam";
 import { detectCodingMarathons } from "./detectors/coding-marathons";
 import { detectCommentBeforePR } from "./detectors/comment-before-pr";
 import { detectCommentSpam } from "./detectors/comment-spam";
@@ -25,6 +24,7 @@ import { detectExtremeAndDistributedPRSpam } from "./detectors/pr-spam";
 import { detectPushBurst } from "./detectors/push-burst";
 import { detectRapidPRSpam } from "./detectors/rapid-pr-spam";
 import { detectRepositoryCreationBurst } from "./detectors/repository-creation";
+import { detectSelfClosedSpam } from "./detectors/self-closed-spam";
 import { detectWatchActivity } from "./detectors/watch-activity";
 import { detectYoungAccountActivity } from "./detectors/young-account";
 import { detectZeroReposActivity } from "./detectors/zero-repos";
@@ -130,7 +130,7 @@ export function analyze<Source = unknown>(
 		...detectWatchActivity(repoEvents),
 		...detectBranchPRAutomation(repoEvents, isEstablished, login),
 		...detectRapidPRSpam(repoEvents, isEstablished),
-		...detectClosedPRSpam(repoEvents, isEstablished, tzOffset),
+		...detectSelfClosedSpam(externalEvents, isEstablished),
 		...detectForkActivity(repoEvents, tzOffset),
 		...detectForkCombinedActivity(repoEvents),
 		...detectCodingMarathons(repoEvents, tzOffset),

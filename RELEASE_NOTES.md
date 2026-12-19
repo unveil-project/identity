@@ -1,5 +1,20 @@
 # Release notes
 
+## Unreleased
+
+- **New flag `self-closed-spray`.** PRs the account opened on other people's
+  repos and closed itself within 10 minutes, at least 5 times (8 for
+  established accounts) and across at least 3 owners. New config keys:
+  `SELF_CLOSED_MAX_MINUTES`, `SELF_CLOSED_OWNER_SPREAD`.
+- **`closed-pr-spray` and `closed-pr-burst` no longer show.** They were meant
+  for rejected PRs, but GitHub's user events only hold what the account did
+  itself. They also counted PRs from bots that the account closed in its own
+  repos. The ids are deprecated and will be removed in v4.
+- **Deprecated config keys:** `CLOSED_PR_REPO_SPREAD`,
+  `CLOSED_PR_TIME_WINDOW_MINUTES`, `CLOSED_PR_BURST_MIN_REPOS`,
+  `CLOSED_PR_SPIKE_DAY_MIN`, `CLOSED_PR_MIN_DENSITY` and
+  `POINTS_CLOSED_PR_SPAM_BURST_EXTREME`.
+
 ## 3.3.0
 
 ### Scoring
