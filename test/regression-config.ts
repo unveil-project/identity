@@ -77,7 +77,7 @@ export const REGRESSION_FIXTURES = {
 
 	"automation_3": "automation",
 	"automation_8": "automation",
-	"automation_5": "automation",
+	"organic_61": "organic",
 	"automation_6": "automation",
 	"automation_4": "automation",
 	"automation_10": "automation",
@@ -168,7 +168,7 @@ export const REGRESSION_FIXTURES = {
 	"mixed_31": "mixed",
 	"mixed_32": "mixed",
 	"organic_51": "organic",
-	"mixed_34": { expected: "organic", knownAs: "mixed" },
+	"organic_62": "organic",
 	"mixed_35": "mixed",
 	"automation_52": "automation",
 	"mixed_37": "mixed",
