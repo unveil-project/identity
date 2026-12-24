@@ -322,7 +322,8 @@ export const CONFIG = {
 	POINTS_ISSUE_COMMENT_SPRAY_HIGH: 30,
 
 	/**
-	 * PR comment spam (multiple review comments on different PRs/repos in short timeframe)
+	 * PR comment spam (review comments and written reviews on different PRs/repos
+	 * in short timeframe; approvals with no text are not counted)
 	 * time window to group PR comments
 	 */
 	PR_COMMENT_SPAM_WINDOW_MINUTES: 2,
@@ -334,6 +335,23 @@ export const CONFIG = {
 	PR_COMMENT_MIN_FOR_SPRAY: 8,
 	POINTS_PR_COMMENT_SPRAY_EXTREME: 38,
 	POINTS_PR_COMMENT_SPRAY_HIGH: 28,
+
+	/**
+	 * Text written faster than a person can (comments, reviews, opened issues
+	 * and discussions): different texts, each in its own thread, within seconds.
+	 * Copies of one text count once, so saved replies and tool messages pasted
+	 * into many threads do not count.
+	 * time window to group texts
+	 */
+	TEXT_PACE_WINDOW_SECONDS: 30,
+	/** shorter texts are left out ("LGTM", "/retest") */
+	TEXT_PACE_MIN_CHARS: 40,
+	/** >= this different texts in the window = written faster than a person can */
+	TEXT_PACE_HIGH: 5,
+	/** >= this different texts in the window = generated and posted by a program */
+	TEXT_PACE_EXTREME: 10,
+	POINTS_TEXT_PACE_HIGH: 25,
+	POINTS_TEXT_PACE_EXTREME: 40,
 
 	/**
 	 * Branch→PR temporal correlation (rapid branch-to-PR pattern, not necessarily automated)

@@ -68,7 +68,7 @@ function busiestCommentBurst(
 	};
 }
 
-/** Review comments on different PRs of the same repo are different targets. */
+/** Reviews and review comments on different PRs of the same repo are different targets. */
 function pullRequestOf(comment: ActivityEvent): string {
 	const number = comment.pullRequest?.number;
 	if (number) {
@@ -110,8 +110,39 @@ function detectIssueCommentSpray(events: ActivityEvent[]): Flag[] {
 	];
 }
 
+/** Review verdicts that ask the reviewer to write something. */
+const WRITTEN_REVIEW_STATES = new Set(["commented", "changes_requested"]);
+
+/**
+ * A review the account wrote: one with text, or one that comments or asks for
+ * changes. Approving many PRs at once with no text is how maintainers merge
+ * dependency bumps, so those approvals do not count.
+ */
+function isWrittenReview(event: ActivityEvent): boolean {
+	if (event.type !== "review") {
+		return false;
+	}
+
+	if (event.text) {
+		return true;
+	}
+
+	const state = event.review?.state;
+
+	return state !== undefined && WRITTEN_REVIEW_STATES.has(state);
+}
+
+/**
+ * Review comments and written reviews. A review with inline comments shows
+ * up as one review event plus one event per comment, all on the same PR, so
+ * counting distinct PRs counts it once.
+ */
+function isPRFeedback(event: ActivityEvent): boolean {
+	return event.type === "review-comment" || isWrittenReview(event);
+}
+
 function detectPRCommentSpray(events: ActivityEvent[]): Flag[] {
-	const comments = events.filter((event) => event.type === "review-comment");
+	const comments = events.filter(isPRFeedback);
 	if (comments.length < CONFIG.PR_COMMENT_MIN_FOR_SPRAY) {
 		return [];
 	}

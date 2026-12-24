@@ -3,6 +3,7 @@ import { AI_AGENT_APPS } from "../data/ai-agent-apps";
 import type { FlagFacts, FlagId } from "../types";
 import {
 	describeSpikeDays,
+	formatSecondsDuration,
 	formatShortSpan,
 	formatWindowDuration,
 	oneDecimal,
@@ -224,7 +225,7 @@ export const FLAG_TEXT: FlagTextBuilders = {
 
 		return {
 			label: "Rapid PR review comments",
-			detail: `${comments} comments on ${prs} different PRs in ${duration}`,
+			detail: `${comments} reviews and review comments on ${prs} different PRs in ${duration}`,
 			data: [
 				{ label: "Comments in window", value: comments },
 				{
@@ -236,12 +237,46 @@ export const FLAG_TEXT: FlagTextBuilders = {
 			],
 		};
 	},
+	"text-pace-extreme": ({ texts, seconds, characters }) => {
+		const duration = formatSecondsDuration(seconds);
+
+		return {
+			label: "Many unique posts within seconds",
+			detail: `${texts} different comments, reviews or issues on ${texts} threads in ${duration}`,
+			data: [
+				{
+					label: "Unique posts in window",
+					value: texts,
+					threshold: CONFIG.TEXT_PACE_EXTREME,
+				},
+				{ label: "Window duration", value: duration },
+				{ label: "Characters written", value: characters },
+			],
+		};
+	},
+	"text-pace-high": ({ texts, seconds, characters }) => {
+		const duration = formatSecondsDuration(seconds);
+
+		return {
+			label: "Several unique posts within seconds",
+			detail: `${texts} different comments, reviews or issues on ${texts} threads in ${duration}`,
+			data: [
+				{
+					label: "Unique posts in window",
+					value: texts,
+					threshold: CONFIG.TEXT_PACE_HIGH,
+				},
+				{ label: "Window duration", value: duration },
+				{ label: "Characters written", value: characters },
+			],
+		};
+	},
 	"pr-comment-spray-high": ({ comments, prs, windowMinutes }) => {
 		const duration = formatWindowDuration(windowMinutes);
 
 		return {
 			label: "High PR comment frequency",
-			detail: `${comments} comments on ${prs} different PRs in ${duration}`,
+			detail: `${comments} reviews and review comments on ${prs} different PRs in ${duration}`,
 			data: [
 				{ label: "Comments in window", value: comments },
 				{

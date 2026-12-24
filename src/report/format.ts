@@ -43,6 +43,15 @@ export function formatWindowDuration(minutes: number): string {
 	return plural(Math.round(minutes / 60), "hour");
 }
 
+/** Describe a burst of a few seconds: "under a second", "12 seconds". */
+export function formatSecondsDuration(seconds: number): string {
+	if (seconds < 1) {
+		return "under a second";
+	}
+
+	return plural(Math.round(seconds), "second");
+}
+
 /** A short span like "3d", or "2h" when it is under a day. */
 export function formatShortSpan(days: number, minutes: number): string {
 	if (days > 0) {
