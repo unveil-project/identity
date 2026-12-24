@@ -1,5 +1,24 @@
 # Release notes
 
+## Unreleased
+
+- **New flags `text-pace-high` and `text-pace-extreme`.** Different texts
+  written in different threads within seconds: comments, reviews, and issues
+  or discussions the account opened. 5 or more within 30 seconds is faster
+  than a person can write; 10 or more is generated. One text pasted into many
+  threads counts once, so saved replies and tool messages are not flagged,
+  and texts under 40 characters are left out. New config keys:
+  `TEXT_PACE_WINDOW_SECONDS`, `TEXT_PACE_MIN_CHARS`, `TEXT_PACE_HIGH`,
+  `TEXT_PACE_EXTREME`, `POINTS_TEXT_PACE_HIGH`, `POINTS_TEXT_PACE_EXTREME`.
+- **Events carry the text the account wrote**, in `ActivityEvent.text`, and
+  the issue number in `issue.number`.
+- **`pr-comment-spray-high` and `pr-comment-spray-extreme` now count
+  reviews.** Written reviews are counted next to review comments: a review
+  with text, or one that comments or asks for changes. Approvals with no text
+  are left out, so maintainers merging a batch of PRs are not flagged. The
+  flag still needs 8 different PRs (12 for extreme) within 2 minutes, in one
+  repo or several.
+
 ## 3.3.1
 
 - **New flag `self-closed-spray`.** PRs the account opened on other people's

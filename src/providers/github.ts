@@ -37,6 +37,7 @@ export type GitHubEvent = {
 		ref_type?: string | null;
 		ref?: string | null;
 		issue?: {
+			number?: number;
 			title?: string;
 			body?: string | null;
 			performed_via_github_app?: { slug?: string } | null;
@@ -45,7 +46,8 @@ export type GitHubEvent = {
 			body?: string | null;
 			performed_via_github_app?: { slug?: string } | null;
 		};
-		review?: { body?: string | null };
+		review?: { body?: string | null; state?: string | null };
+		discussion?: { title?: string; body?: string | null };
 		pull_request?: {
 			number?: number;
 			body?: string | null;
@@ -106,6 +108,44 @@ function appSlugOf(event: GitHubEvent): string | undefined {
 	return undefined;
 }
 
+/** Join the parts of a text that are there, or nothing when none is. */
+function joinText(...parts: (string | null | undefined)[]): string | undefined {
+	const text = parts
+		.map((part) => part?.trim())
+		.filter(Boolean)
+		.join("\n");
+
+	return text || undefined;
+}
+
+/**
+ * The text the account wrote in this event. A comment event also carries its
+ * issue or PR, which someone else may have written, so only the comment
+ * counts there. Issues and discussions count only when the account opens them.
+ */
+function textOf(event: GitHubEvent): string | undefined {
+	const payload = event.payload;
+
+	switch (event.type) {
+		case "IssueCommentEvent":
+		case "PullRequestReviewCommentEvent":
+		case "CommitCommentEvent":
+			return joinText(payload?.comment?.body);
+		case "PullRequestReviewEvent":
+			return joinText(payload?.review?.body);
+		case "IssuesEvent":
+			return payload?.action === "opened"
+				? joinText(payload.issue?.title, payload.issue?.body)
+				: undefined;
+		case "DiscussionEvent":
+			return payload?.action === "created"
+				? joinText(payload.discussion?.title, payload.discussion?.body)
+				: undefined;
+		default:
+			return undefined;
+	}
+}
+
 /** Turn one GitHub event into the shape `classify` reads. */
 export function fromGitHubEvent(
 	event: GitHubEvent,
@@ -114,6 +154,7 @@ export function fromGitHubEvent(
 	const type = event.type ?? "";
 	const payload = event.payload;
 	const pr = payload?.pull_request;
+	const review = payload?.review;
 
 	const headUrl = pr?.head?.repo?.url?.toLowerCase() ?? "";
 	const isAuthor = headUrl.includes(`/repos/${login.toLowerCase()}/`);
@@ -126,8 +167,14 @@ export function fromGitHubEvent(
 		ref: payload?.ref_type
 			? { type: payload.ref_type, name: payload.ref ?? undefined }
 			: undefined,
-		issue: payload?.issue ? { title: payload.issue.title } : undefined,
+		issue: payload?.issue
+			? { title: payload.issue.title, number: payload.issue.number }
+			: undefined,
 		pullRequest: pr ? { number: pr.number, isAuthor } : undefined,
+		review: review
+			? { state: review.state?.toLowerCase() ?? undefined }
+			: undefined,
+		text: textOf(event),
 		actorIsApp: isBotType(event.actor?.type),
 		viaApp: appSlugOf(event),
 		source: event,

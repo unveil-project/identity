@@ -80,7 +80,7 @@ export function obfuscateFixture(raw: JsonObject): ObfuscateResult {
 		);
 
 		s = s.replace(
-			/(https:\/\/api\.github\.com\/repos\/)([^/]+)\/([^/?{]+)(.*)/,
+			/(https:\/\/(?:api|uploads)\.github\.com\/repos\/)([^/]+)\/([^/?{]+)(.*)/,
 			(_, pre, owner, repo, suf) =>
 				`${pre}${fakeRepo(`${owner}/${repo}`)}${suf}`,
 		);
@@ -202,6 +202,52 @@ export function obfuscateFixture(raw: JsonObject): ObfuscateResult {
 		return val;
 	}
 
-	const data = transformObj(raw);
+	/**
+	 * The account's own login also turns up in free text, such as branch names
+	 * like `fix-<login>-docs`. Replace it wherever it stands as a whole word.
+	 */
+	function scrubSubjectLogin(
+		value: JsonValue,
+		pattern: RegExp,
+		fake: string,
+	): JsonValue {
+		if (typeof value === "string") {
+			return value.replace(pattern, fake);
+		}
+
+		if (Array.isArray(value)) {
+			return value.map((item) => scrubSubjectLogin(item, pattern, fake));
+		}
+
+		if (value && typeof value === "object") {
+			return Object.fromEntries(
+				Object.entries(value).map(([key, item]) => [
+					key,
+					scrubSubjectLogin(item, pattern, fake),
+				]),
+			);
+		}
+
+		return value;
+	}
+
+	const transformed = transformObj(raw);
+	const user = raw.user;
+	const subject =
+		user && typeof user === "object" && !Array.isArray(user)
+			? user.login
+			: undefined;
+	const data =
+		typeof subject === "string" && subject
+			? (scrubSubjectLogin(
+					transformed,
+					new RegExp(
+						`(?<![A-Za-z0-9])${subject.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![A-Za-z0-9])`,
+						"gi",
+					),
+					fakeLogin(subject),
+				) as JsonObject)
+			: transformed;
+
 	return { data, stats: { logins: loginCache.size, repos: repoCache.size } };
 }

@@ -25,6 +25,7 @@ import { detectPushBurst } from "./detectors/push-burst";
 import { detectRapidPRSpam } from "./detectors/rapid-pr-spam";
 import { detectRepositoryCreationBurst } from "./detectors/repository-creation";
 import { detectSelfClosedSpam } from "./detectors/self-closed-spam";
+import { detectTextPace } from "./detectors/text-pace";
 import { detectWatchActivity } from "./detectors/watch-activity";
 import { detectYoungAccountActivity } from "./detectors/young-account";
 import { detectZeroReposActivity } from "./detectors/zero-repos";
@@ -127,6 +128,7 @@ export function analyze<Source = unknown>(
 		...detectInhumanActivityPattern(repoEvents),
 		...detectNarrowActivityFocus(repoEvents),
 		...detectCommentSpam(repoEvents),
+		...detectTextPace(repoEvents),
 		...detectWatchActivity(repoEvents),
 		...detectBranchPRAutomation(repoEvents, isEstablished, login),
 		...detectRapidPRSpam(repoEvents, isEstablished),

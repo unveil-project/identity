@@ -30,11 +30,20 @@ export type ActivityEvent<Source = unknown> = {
 	repo: string;
 	action?: string;
 	ref?: { type?: string; name?: string };
-	issue?: { title?: string };
+	issue?: { title?: string; number?: number };
 	pullRequest?: {
 		number?: number;
 		isAuthor?: boolean;
 	};
+	/** For a review submission: its verdict, such as "approved". */
+	review?: {
+		state?: string;
+	};
+	/**
+	 * What the account wrote in this event: a comment, a review, or the title
+	 * and body of an issue it opened.
+	 */
+	text?: string;
 	actorIsApp?: boolean;
 	/**
 	 * The app that posted this issue or comment for the account, when the
@@ -60,6 +69,7 @@ export type EvidenceGroup =
 	| "branch-pr"
 	| "comment-volume"
 	| "pr-comment-volume"
+	| "text-pace"
 	| "comment-pr-timing"
 	| "timing"
 	| "diversity"
@@ -69,6 +79,15 @@ export type EvidenceGroup =
 	| "watch"
 	| "bounty"
 	| "ai-attribution";
+
+type TextPaceFacts = {
+	/** Different texts, each in its own thread, in the busiest window. */
+	texts: number;
+	/** Seconds between the first and the last of those texts. */
+	seconds: number;
+	/** Characters written in those texts. */
+	characters: number;
+};
 
 type ForkWindowFacts = {
 	/** Forks in the busiest window. */
@@ -134,6 +153,8 @@ export type FlagFacts = {
 	"issue-comment-spray-high": CommentSprayFacts & { repos: number };
 	"pr-comment-spray-extreme": CommentSprayFacts & { prs: number };
 	"pr-comment-spray-high": CommentSprayFacts & { prs: number };
+	"text-pace-extreme": TextPaceFacts;
+	"text-pace-high": TextPaceFacts;
 	"star-spray-extreme": {
 		repos: number;
 		windowMinutes: number;
